@@ -33,5 +33,12 @@ docker-compose.override.yml
 # DB Data
 dbdata*
 
+# local dev stuff
+*-dev*
+.vscode*
+
 # Git worktrees
 .worktrees/
+
+ # Plans
+ docs/superpowers/*

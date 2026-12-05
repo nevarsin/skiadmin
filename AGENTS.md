@@ -19,7 +19,6 @@ Django 5.2 app (Sci Club Tarcento membership admin). No CI, no lint/formatter/ty
 - `dbdata*/` (data volumes) and `*.tar.gz` dumps are gitignored.
 
 ## Migrations
-- `migrations/` dirs are gitignored — migration files are NOT in git (verified via `git check-ignore`). Fresh clones have none; new/changed migrations don't appear in `git status`, commit them with `git add -f`.
 - The Docker entrypoint runs `migrate` then `manage.py runserver` on every start — that's the dev server, gunicorn is unused despite being in requirements.
 
 ## Verification
