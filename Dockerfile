@@ -9,8 +9,14 @@ RUN apt-get update --error-on=any && apt-get install -y build-essential libglib2
 COPY --chmod=755 <<EOT /entrypoint.sh
 #!/usr/bin/env bash
 set -e
-python manage.py migrate && \
-exec python manage.py runserver 0.0.0.0:8000
+python manage.py migrate
+python manage.py collectstatic --noinput
+exec gunicorn app.wsgi:application \
+  --bind 0.0.0.0:8000 \
+  --workers "${GUNICORN_WORKERS:-3}" \
+  --timeout "${GUNICORN_TIMEOUT:-120}" \
+  --access-logfile - \
+  --error-logfile -
 EOT
 
 WORKDIR /app
@@ -27,7 +33,7 @@ COPY static/ static/
 COPY manage.py .
 
 EXPOSE 8000
-RUN useradd -m skiadmin
+RUN useradd -m skiadmin && mkdir -p /app/staticfiles && chown -R skiadmin:skiadmin /app/staticfiles
 USER skiadmin
 
 ENTRYPOINT ["/entrypoint.sh"]
