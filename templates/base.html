@@ -26,6 +26,14 @@
     </script>
     <style>
         [x-cloak] { display: none !important; }
+
+        /* Row action menus are absolutely positioned; while one is open, stop the
+           table wrappers from clipping/scrolling so the last row's menu can
+           overlay the content below it. */
+        .overflow-x-auto:has(.dropdown-open),
+        .overflow-hidden:has(.dropdown-open) {
+            overflow: visible;
+        }
     </style>
     <style type="text/tailwindcss">
         /* Style every raw Django form widget consistently */
@@ -248,8 +256,24 @@
             Alpine.data('dropdown', function () {
                 return {
                     open: false,
-                    toggle() { this.open = !this.open; },
-                    close() { this.open = false; },
+                    toggle() {
+                        this.open = !this.open;
+                        if (this.open) {
+                            this.$el.classList.add('dropdown-open');
+                        } else {
+                            this.scheduleClose();
+                        }
+                    },
+                    close() {
+                        this.open = false;
+                        this.scheduleClose();
+                    },
+                    scheduleClose() {
+                        // Keep the wrappers unclipped until the leave transition ends.
+                        setTimeout(() => {
+                            if (!this.open) this.$el.classList.remove('dropdown-open');
+                        }, 100);
+                    },
                 };
             });
         });
