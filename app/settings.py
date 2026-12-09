@@ -104,6 +104,25 @@ DATABASES = {
 }
 
 
+# Cache
+# django-select2 registers every rendered widget in Django's cache and looks it
+# up by the signed field_id on each autocomplete request. The LocMemCache default
+# is per-process: with Gunicorn's multiple workers, a request that lands on a
+# worker that never rendered the form returns "field_id not found" (404). A
+# database cache is shared by every worker and needs no extra service.
+# `manage.py createcachetable` (run by the Docker entrypoint) creates the table.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        # django-select2 docs: the cache timeout bounds how long a browser
+        # session can last before the autocomplete stops finding its widget.
+        "TIMEOUT": 60 * 60,
+    }
+}
+SELECT2_CACHE_BACKEND = "default"
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
 

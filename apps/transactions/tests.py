@@ -1,9 +1,13 @@
+import re
 from datetime import date
+from importlib import import_module
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.messages import get_messages
 from django.template.loader import render_to_string
 from django.test import Client, TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.articles.models import Article
@@ -620,3 +624,43 @@ class TransactionDuplicateCourseTests(TestCase):
         first.article = self.course_b
         first.save()   # would previously raise IntegrityError
         self.assertEqual(Subscription.objects.count(), 2)
+
+
+# ---------- select2 autocomplete and its shared cache ----------
+
+class AssociateAutocompleteTests(TestCase):
+    """The associate dropdown must work across every Gunicorn worker.
+
+    django-select2 registers each rendered widget in Django's cache and looks it
+    up by the signed ``field_id`` on every autocomplete request. With the
+    LocMemCache default each worker had its own cache, so requests landing on a
+    worker that never rendered the form failed with "field_id not found" (2 out
+    of 3 with three workers).
+    """
+
+    def test_select2_cache_backend_is_shared_between_processes(self):
+        backend_path = settings.CACHES[settings.SELECT2_CACHE_BACKEND]["BACKEND"]
+        module_name, _, class_name = backend_path.rpartition(".")
+        backend = getattr(import_module(module_name), class_name)
+
+        self.assertNotEqual(
+            backend_path,
+            "django.core.cache.backends.locmem.LocMemCache",
+            "select2 needs a cache shared by all Gunicorn workers; LocMemCache "
+            "is per-process and makes the autocomplete return 'field_id not found'.",
+        )
+        self.assertNotIn("locmem", backend_path.lower())
+
+    def test_autocomplete_returns_associates_after_rendering_the_form(self):
+        member = _make_associate("Mario")
+        html = Client().get("/transactions/add/").content.decode()
+        match = re.search(r'data-field_id="([^"]+)"', html)
+        self.assertIsNotNone(match, "the transaction page rendered no select2 widget")
+
+        response = Client().get(
+            reverse("django_select2:auto-json"),
+            {"term": "mar", "field_id": match.group(1)},
+        )
+        self.assertEqual(response.status_code, 200)
+        texts = [row["text"] for row in response.json()["results"]]
+        self.assertTrue(any("Mario" in text for text in texts), texts)

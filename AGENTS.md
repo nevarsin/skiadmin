@@ -18,8 +18,13 @@ Django 5.2 app (Sci Club Tarcento membership admin). No CI, no lint/formatter/ty
 - Dev Postgres: `docker compose -f docker-compose-dev.yaml up db` → host port **5433**, creds `user`/`password`, db `ski_club`. For local dev use `DATABASE_HOST=localhost, DATABASE_PORT=5433`; `.env.example`'s `db`/`5432` is only valid on the compose network.
 - `dbdata*/` (data volumes) and `*.tar.gz` dumps are gitignored.
 
+## Cache (must be shared across processes)
+- `django-select2` registers every rendered widget in Django's cache and looks it up by a signed `field_id` on each autocomplete request. `app/settings.py` sets `CACHES["default"]` to `DatabaseCache` (`LOCATION="django_cache"`, 1-hour timeout) because the image runs Gunicorn with 3 workers: with the old `LocMemCache` default each worker had its own cache, so 2 of 3 autocomplete requests hit a worker that never rendered the form and returned 404 `field_id not found`.
+- `manage.py createcachetable` (run by the entrypoint, idempotent) creates the table. Run it once locally as well, and again on any new environment.
+- If the backend ever changes, keep `SELECT2_CACHE_BACKEND` pointing at a cache shared by all workers (Redis/Memcached), never `LocMemCache`.
+
 ## Migrations
-- The Docker entrypoint runs `migrate` then `manage.py runserver` on every start — that's the dev server, gunicorn is unused despite being in requirements.
+- The Docker entrypoint runs `migrate`, `createcachetable` then `collectstatic` on every start, then `gunicorn app.wsgi:application` (`GUNICORN_WORKERS`, default 3).
 
 ## Verification
 ```bash
