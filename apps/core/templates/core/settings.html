@@ -5,6 +5,26 @@
 
 <h1 class="mb-6 text-2xl font-bold text-gray-900">{% trans "Settings" %}</h1>
 
+<div class="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+    <h2 class="mb-1 text-base font-semibold text-gray-900">{% trans "Counselor discount" %}</h2>
+    <p class="mb-4 text-sm text-gray-500">{% trans "Percentage off every counselor line in the selected categories. The discount is booked on the 'Sconto consigliere' article." %}</p>
+    <form method="post" action="{% url 'edit_counselor_discount' %}" class="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
+        {% csrf_token %}
+        {% with field=discount_form.percentage %}{% include "includes/form_field.html" %}{% endwith %}
+        <div>
+            <label class="mb-1 block text-sm font-medium text-gray-700">{{ discount_form.categories.label }}</label>
+            <div class="space-y-1 text-sm text-gray-700">{{ discount_form.categories }}</div>
+            {% if discount_form.categories.help_text %}<p class="mt-1 text-xs text-gray-500">{{ discount_form.categories.help_text }}</p>{% endif %}
+            {% for error in discount_form.categories.errors %}<p class="mt-1 text-xs font-medium text-red-600">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="md:col-span-2">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-700">
+                {% trans "Save" %}
+            </button>
+        </div>
+    </form>
+</div>
+
 <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
