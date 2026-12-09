@@ -8,7 +8,6 @@ from django.dispatch import receiver
 
 from apps.articles.models import MINOR_MEMBERSHIP_MAX_AGE, Article
 from apps.associates.models import Associate
-from apps.associates.models import Associate
 from apps.transactions.models import Transaction, TransactionLine
 from apps.transactions.utils import (
     COUNSELOR_DISCOUNT_ARTICLE_NAME,
