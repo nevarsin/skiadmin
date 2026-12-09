@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from decimal import Decimal
 from importlib import import_module
 from unittest import mock
 
@@ -12,9 +13,17 @@ from django.utils import timezone
 
 from apps.articles.models import Article
 from apps.associates.models import Associate
+from apps.core.models import Settings
 from apps.subscriptions.models import Subscription
 from apps.transactions.models import Transaction, TransactionLine
 from apps.transactions.forms import TransactionLineFormSet
+from apps.transactions.utils import (
+    DEFAULT_COUNSELOR_DISCOUNT_CATEGORIES,
+    DEFAULT_COUNSELOR_DISCOUNT_PERCENTAGE,
+    counselor_discount_amount,
+    counselor_discount_categories,
+    counselor_discount_percentage,
+)
 
 
 def _make_associate(first_name="Test", membership_type="standard", active=True,
@@ -664,3 +673,49 @@ class AssociateAutocompleteTests(TestCase):
         self.assertEqual(response.status_code, 200)
         texts = [row["text"] for row in response.json()["results"]]
         self.assertTrue(any("Mario" in text for text in texts), texts)
+
+
+# ---------- counselor discount settings helpers ----------
+
+DISCOUNT_KEYS = ("counselor_discount_percentage", "counselor_discount_categories")
+
+
+class CounselorDiscountUtilsTests(TestCase):
+
+    def setUp(self):
+        Settings.objects.filter(key__in=DISCOUNT_KEYS).delete()
+
+    def _set(self, key, value):
+        Settings.objects.update_or_create(key=key, defaults={"value": value})
+
+    def test_missing_keys_preserve_todays_behaviour(self):
+        self.assertEqual(counselor_discount_percentage(), DEFAULT_COUNSELOR_DISCOUNT_PERCENTAGE)
+        self.assertEqual(counselor_discount_categories(), DEFAULT_COUNSELOR_DISCOUNT_CATEGORIES)
+        self.assertEqual(counselor_discount_categories(),
+                         frozenset({"gymnastics", "skischool", "tripfee", "skipass",
+                                    "merchandising", "donations"}))
+
+    def test_malformed_percentage_disables_the_discount(self):
+        for raw in ("abc", "NaN", ""):
+            self._set("counselor_discount_percentage", raw)
+            self.assertEqual(counselor_discount_percentage(), Decimal("0"), raw)
+
+    def test_percentage_is_clamped_to_0_100(self):
+        self._set("counselor_discount_percentage", "150")
+        self.assertEqual(counselor_discount_percentage(), Decimal("100"))
+        self._set("counselor_discount_percentage", "-5")
+        self.assertEqual(counselor_discount_percentage(), Decimal("0"))
+
+    def test_unknown_category_tokens_are_dropped(self):
+        self._set("counselor_discount_categories", "skipass, nonsense, tripfee")
+        self.assertEqual(counselor_discount_categories(), frozenset({"skipass", "tripfee"}))
+
+    def test_blank_categories_means_no_discount(self):
+        self._set("counselor_discount_categories", "")
+        self.assertEqual(counselor_discount_categories(), frozenset())
+
+    def test_amount_rounds_half_up_to_cents(self):
+        self._set("counselor_discount_percentage", "33")
+        self.assertEqual(counselor_discount_amount(Decimal("79.99")), Decimal("26.40"))
+        self._set("counselor_discount_percentage", "50")
+        self.assertEqual(counselor_discount_amount(Decimal("80")), Decimal("40.00"))
