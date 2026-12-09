@@ -719,3 +719,132 @@ class CounselorDiscountUtilsTests(TestCase):
         self.assertEqual(counselor_discount_amount(Decimal("79.99")), Decimal("26.40"))
         self._set("counselor_discount_percentage", "50")
         self.assertEqual(counselor_discount_amount(Decimal("80")), Decimal("40.00"))
+
+
+# ---------- counselor discount signal ----------
+
+class CounselorDiscountSignalTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        Settings.objects.update_or_create(
+            key="counselor_discount_percentage", defaults={"value": "50"},
+        )
+        Settings.objects.update_or_create(
+            key="counselor_discount_categories",
+            defaults={"value": "skipass,tripfee,merchandising"},
+        )
+        cls.counselor = _make_associate(
+            "Csl", membership_type="counselor", active=True, birth_date=date(1965, 1, 1),
+        )
+        cls.standard = _make_associate("Std", active=True)
+        cls.skipass = _make_article("Skipass", price=80, category="skipass")
+        cls.tripfee = _make_article("Trip", price=30, category="tripfee")
+        cls.gym = _make_article("Gym", price=30, category="gymnastics")
+        cls.discount_article = _make_article(
+            "Sconto consigliere", price=0, category="discount",
+        )
+        _membership_articles()
+
+    def _transaction(self, associate=None):
+        return Transaction.objects.create(
+            associate=associate or self.counselor, method="cash", amount=0,
+        )
+
+    def _buy(self, transaction, article, quantity=1, price=None):
+        return TransactionLine.objects.create(
+            transaction=transaction,
+            associate=transaction.associate,
+            article=article,
+            quantity=quantity,
+            price=article.price if price is None else price,
+        )
+
+    def _discount_lines(self, transaction):
+        return transaction.lines.filter(article=self.discount_article)
+
+    def _set(self, key, value):
+        Settings.objects.update_or_create(key=key, defaults={"value": value})
+
+    def test_default_percentage_discounts_an_eligible_line(self):
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass)
+        discount = self._discount_lines(transaction).get()
+        self.assertEqual(discount.price, Decimal("-40.00"))
+        self.assertEqual(discount.line_total, Decimal("-40.00"))
+        self.assertEqual(discount.quantity, 1)
+
+    def test_percentage_comes_from_the_setting(self):
+        self._set("counselor_discount_percentage", "10")
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass)
+        self.assertEqual(self._discount_lines(transaction).get().price, Decimal("-8.00"))
+
+    def test_category_not_enabled_gets_no_discount(self):
+        transaction = self._transaction()
+        self._buy(transaction, self.gym)
+        self.assertFalse(self._discount_lines(transaction).exists())
+
+    def test_zero_percentage_turns_the_discount_off(self):
+        self._set("counselor_discount_percentage", "0")
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass)
+        self.assertFalse(self._discount_lines(transaction).exists())
+
+    def test_discount_covers_quantity(self):
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass, quantity=2)
+        self.assertEqual(self._discount_lines(transaction).get().price, Decimal("-80.00"))
+
+    def test_multiple_eligible_lines_produce_one_discount_for_the_total(self):
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass)
+        self._buy(transaction, self.tripfee)
+        self.assertEqual(self._discount_lines(transaction).count(), 1)
+        self.assertEqual(self._discount_lines(transaction).get().price, Decimal("-55.00"))
+
+    def test_editing_the_line_updates_the_discount(self):
+        transaction = self._transaction()
+        line = self._buy(transaction, self.skipass)
+        line.quantity = 3
+        line.save()
+        self.assertEqual(self._discount_lines(transaction).get().price, Decimal("-120.00"))
+
+    def test_deleting_the_line_removes_the_discount(self):
+        transaction = self._transaction()
+        line = self._buy(transaction, self.skipass)
+        line.delete()
+        self.assertFalse(self._discount_lines(transaction).exists())
+
+    def test_missing_discount_article_does_not_crash(self):
+        self.discount_article.delete()
+        transaction = self._transaction()
+        with self.assertLogs("apps.transactions.signals", level="WARNING"):
+            self._buy(transaction, self.skipass)
+        self.assertFalse(transaction.lines.filter(article__category="discount").exists())
+
+    def test_non_counselor_gets_no_discount(self):
+        transaction = self._transaction(self.standard)
+        self._buy(transaction, self.skipass)
+        self.assertFalse(self._discount_lines(transaction).exists())
+
+    def test_non_counselor_manual_discount_line_is_left_alone(self):
+        transaction = self._transaction(self.standard)
+        manual = TransactionLine.objects.create(
+            transaction=transaction, associate=self.standard,
+            article=self.discount_article, quantity=1, price=Decimal("-10.00"),
+        )
+        self._buy(transaction, self.skipass)
+        self.assertTrue(transaction.lines.filter(pk=manual.pk).exists())
+
+    def test_malformed_percentage_setting_gives_no_discount(self):
+        self._set("counselor_discount_percentage", "abc")
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass)
+        self.assertFalse(self._discount_lines(transaction).exists())
+
+    def test_blank_categories_setting_gives_no_discount(self):
+        self._set("counselor_discount_categories", "")
+        transaction = self._transaction()
+        self._buy(transaction, self.skipass)
+        self.assertFalse(self._discount_lines(transaction).exists())
