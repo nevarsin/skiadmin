@@ -57,3 +57,10 @@ class CounselorDiscountSettingsViewTests(TestCase):
         response = self.client.post(reverse("edit_counselor_discount"), {"percentage": "10"})
         self.assertRedirects(response, reverse("manage_settings"))
         self.assertEqual(Settings.get_value("counselor_discount_categories"), "")
+
+    def test_fractional_stored_percentage_is_offered_as_an_integer(self):
+        Settings.objects.update_or_create(
+            key="counselor_discount_percentage", defaults={"value": "12.5"},
+        )
+        response = self.client.get(reverse("manage_settings"))
+        self.assertEqual(response.context["discount_form"].initial["percentage"], 12)

@@ -7,6 +7,8 @@ from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from apps.articles.models import MINOR_MEMBERSHIP_MAX_AGE, Article
+from apps.associates.models import Associate
+from apps.associates.models import Associate
 from apps.transactions.models import Transaction, TransactionLine
 from apps.transactions.utils import (
     COUNSELOR_DISCOUNT_ARTICLE_NAME,
@@ -88,13 +90,13 @@ def _refresh_counselor_discount(transaction, associate):
         )
         return
 
-    discount_lines.exclude(article=discount_article).delete()
-
-    TransactionLine.objects.update_or_create(
+    discount_lines.delete()
+    TransactionLine.objects.create(
         transaction=transaction,
         associate=associate,
         article=discount_article,
-        defaults={"quantity": 1, "price": -counselor_discount_amount(eligible_total)},
+        quantity=1,
+        price=-counselor_discount_amount(eligible_total),
     )
 
 
@@ -137,13 +139,30 @@ def create_membership_renewal(sender, instance, created, **kwargs):
         send_membership_card_via_email(associate)
 
 
+@receiver(pre_save, sender=TransactionLine)
+def remember_previous_associate(sender, instance, **kwargs):
+    instance._previous_associate_id = (
+        TransactionLine.objects.filter(pk=instance.pk)
+        .values_list("associate_id", flat=True)
+        .first()
+        if instance.pk
+        else None
+    )
+
+
 @receiver(post_save, sender=TransactionLine)
 def refresh_counselor_discount_on_save(sender, instance, **kwargs):
     if instance.article and instance.article.category == "discount":
         return
     transaction = Transaction.objects.filter(pk=instance.transaction_id).first()
-    if transaction is not None:
-        _refresh_counselor_discount(transaction, instance.associate)
+    if transaction is None:
+        return
+    _refresh_counselor_discount(transaction, instance.associate)
+    previous_id = getattr(instance, "_previous_associate_id", None)
+    if previous_id and previous_id != instance.associate_id:
+        previous = Associate.objects.filter(pk=previous_id).first()
+        if previous is not None:
+            _refresh_counselor_discount(transaction, previous)
 
 
 @receiver(post_delete, sender=TransactionLine)

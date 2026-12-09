@@ -861,6 +861,55 @@ class CounselorDiscountSignalTests(TestCase):
         transaction.refresh_from_db()
         self.assertEqual(transaction.amount, Decimal("40.00"))
 
+    def test_legacy_duplicate_discount_rows_collapse_into_one(self):
+        """The old code booked one discount row per eligible line."""
+        transaction = self._transaction()
+        for price in ("-40.00", "-15.00"):
+            TransactionLine.objects.create(
+                transaction=transaction, associate=self.counselor,
+                article=self.discount_article, quantity=1, price=Decimal(price),
+            )
+        self._buy(transaction, self.skipass)
+        discounts = transaction.lines.filter(article__category="discount")
+        self.assertEqual(discounts.count(), 1)
+        self.assertEqual(discounts.get().price, Decimal("-40.00"))
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.amount, Decimal("40.00"))
+
+    def test_moving_a_line_to_another_associate_clears_the_old_discount(self):
+        transaction = self._transaction()
+        line = self._buy(transaction, self.skipass)
+        line.associate = self.standard
+        line.save()
+        self.assertFalse(self._discount_lines(transaction).exists())
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.amount, Decimal("80.00"))
+
+    def test_editing_quantity_through_the_edit_view_updates_the_discount(self):
+        transaction = self._transaction()
+        line = self._buy(transaction, self.skipass)
+        discount = self._discount_lines(transaction).get()
+        data = {
+            "associate": str(self.counselor.id), "method": "cash", "amount": "40",
+            "lines-TOTAL_FORMS": "2", "lines-INITIAL_FORMS": "2",
+            "lines-MIN_NUM_FORMS": "0", "lines-MAX_NUM_FORMS": "1000",
+            "lines-0-id": str(line.id), "lines-0-associate": str(self.counselor.id),
+            "lines-0-article": str(self.skipass.id), "lines-0-quantity": "3",
+            "lines-0-price": "80.00",
+            "lines-1-id": str(discount.id), "lines-1-associate": str(self.counselor.id),
+            "lines-1-article": str(self.discount_article.id), "lines-1-quantity": "1",
+            "lines-1-price": f"{discount.price:.2f}",
+        }
+        with mock.patch("apps.associates.utils.send_membership_card_via_email"):
+            r = Client().post(f"/transactions/{transaction.id}/edit", data,
+                              HTTP_HOST="localhost")
+        self.assertEqual(r.status_code, 302)
+        discounts = transaction.lines.filter(article__category="discount")
+        self.assertEqual(discounts.count(), 1)
+        self.assertEqual(discounts.get().price, Decimal("-120.00"))
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.amount, Decimal("120.00"))
+
     def test_malformed_percentage_setting_gives_no_discount(self):
         self._set("counselor_discount_percentage", "abc")
         transaction = self._transaction()

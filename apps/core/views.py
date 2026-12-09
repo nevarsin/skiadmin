@@ -18,7 +18,7 @@ COUNSELOR_DISCOUNT_KEYS = (
 
 def _discount_form():
     return CounselorDiscountForm(initial={
-        "percentage": counselor_discount_percentage(),
+        "percentage": int(counselor_discount_percentage()),
         "categories": sorted(counselor_discount_categories()),
     })
 
