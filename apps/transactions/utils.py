@@ -12,7 +12,6 @@ from io import BytesIO
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.utils.translation import gettext_lazy as _
-from weasyprint import HTML
 
 from apps.articles.models import Article
 
@@ -37,6 +36,10 @@ def send_receipt_via_email(transaction, transaction_lines, to_email):
     Generate a receipt PDF and send it via email.
     """
     from django.template.loader import render_to_string
+    # Imported here, not at module level: this module is pulled in by the signal
+    # receivers, and weasyprint needs the system pango libs. Keeping it lazy means
+    # manage.py commands boot without them, as in apps/associates/utils.py.
+    from weasyprint import HTML
 
     # Render the PDF content
     html_string = render_to_string(

@@ -710,6 +710,11 @@ class CounselorDiscountUtilsTests(TestCase):
         self._set("counselor_discount_categories", "skipass, nonsense, tripfee")
         self.assertEqual(counselor_discount_categories(), frozenset({"skipass", "tripfee"}))
 
+    def test_membership_and_discount_tokens_are_ignored(self):
+        """The fee and the discount itself can never be discounted, even if set."""
+        self._set("counselor_discount_categories", "skipass,membership,discount")
+        self.assertEqual(counselor_discount_categories(), frozenset({"skipass"}))
+
     def test_blank_categories_means_no_discount(self):
         self._set("counselor_discount_categories", "")
         self.assertEqual(counselor_discount_categories(), frozenset())
@@ -835,7 +840,26 @@ class CounselorDiscountSignalTests(TestCase):
             article=self.discount_article, quantity=1, price=Decimal("-10.00"),
         )
         self._buy(transaction, self.skipass)
+        manual.refresh_from_db()
+        self.assertEqual(manual.price, Decimal("-10.00"))
+        self.assertEqual(manual.line_total, Decimal("-10.00"))
         self.assertTrue(transaction.lines.filter(pk=manual.pk).exists())
+
+    def test_other_discount_category_row_is_replaced_not_double_counted(self):
+        """A manual discount row must not survive next to the recomputed one."""
+        other_discount = _make_article("Sconto socio", price=0, category="discount")
+        transaction = self._transaction()
+        TransactionLine.objects.create(
+            transaction=transaction, associate=self.counselor,
+            article=other_discount, quantity=1, price=Decimal("-10.00"),
+        )
+        self._buy(transaction, self.skipass)
+        discounts = transaction.lines.filter(article__category="discount")
+        self.assertEqual(discounts.count(), 1)
+        self.assertTrue(discounts.filter(article=self.discount_article).exists())
+        self.assertEqual(discounts.get().price, Decimal("-40.00"))
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.amount, Decimal("40.00"))
 
     def test_malformed_percentage_setting_gives_no_discount(self):
         self._set("counselor_discount_percentage", "abc")

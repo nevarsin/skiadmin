@@ -88,6 +88,8 @@ def _refresh_counselor_discount(transaction, associate):
         )
         return
 
+    discount_lines.exclude(article=discount_article).delete()
+
     TransactionLine.objects.update_or_create(
         transaction=transaction,
         associate=associate,
