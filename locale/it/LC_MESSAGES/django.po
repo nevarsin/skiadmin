@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-13 16:30+0200\n"
+"POT-Creation-Date: 2026-12-09 12:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -59,33 +59,40 @@ msgstr "Sconto"
 msgid "Skipass"
 msgstr "Skipass"
 
-#: apps/articles/models.py:24 apps/articles/templates/articles/list.html:51
+#: apps/articles/models.py:22
+msgid "Merchandising"
+msgstr "Merchandising"
+
+#: apps/articles/models.py:23
+msgid "Donations"
+msgstr "Donazioni"
+
+#: apps/articles/models.py:26 apps/articles/templates/articles/list.html:51
 #: apps/associates/templates/associates/list.html:68 apps/contests/models.py:18
 #: apps/contests/templates/contests/list.html:20
 #: apps/contests/templates/contests/manage.html:17
 msgid "Name"
 msgstr "Nome"
 
-#: apps/articles/models.py:25 apps/articles/templates/articles/list.html:54
-#: apps/transactions/templates/transactions/detail.html:41
+#: apps/articles/models.py:27 apps/articles/templates/articles/list.html:54
 msgid "Price"
 msgstr "Prezzo"
 
-#: apps/articles/models.py:26 apps/articles/templates/articles/list.html:56
+#: apps/articles/models.py:28 apps/articles/templates/articles/list.html:56
 #: apps/associates/models.py:31
 #: apps/associates/templates/associates/list.html:74
 msgid "Active"
 msgstr "Attivo"
 
-#: apps/articles/models.py:27 apps/articles/templates/articles/list.html:55
+#: apps/articles/models.py:29 apps/articles/templates/articles/list.html:55
 msgid "Medical cert. req."
 msgstr "Richiesto cert. med."
 
-#: apps/articles/models.py:29
+#: apps/articles/models.py:31
 msgid "Current membership fee"
 msgstr "Quota associativa corrente"
 
-#: apps/articles/models.py:31
+#: apps/articles/models.py:33
 msgid ""
 "Auto-added to a transaction when an inactive associate buys something. Only "
 "one article may carry this flag."
@@ -93,11 +100,11 @@ msgstr ""
 "Aggiunto automaticamente a una transazione quando un socio non attivo "
 "acquista qualcosa. Solo un articolo può avere questa spunta."
 
-#: apps/articles/models.py:34
+#: apps/articles/models.py:36
 msgid "Current membership fee (kids)"
 msgstr "Quota associativa corrente (ragazzi)"
 
-#: apps/articles/models.py:36
+#: apps/articles/models.py:38
 #, python-format
 msgid ""
 "Auto-added instead of the one above for members aged %d or under. Only one "
@@ -106,12 +113,12 @@ msgstr ""
 "Aggiunto al posto di quello sopra per i soci di età pari o inferiore a %d. "
 "Solo un articolo può avere questa spunta."
 
-#: apps/articles/models.py:39 apps/articles/templates/articles/list.html:52
+#: apps/articles/models.py:41 apps/articles/templates/articles/list.html:52
 #: apps/reports/templates/reports/transaction_report.html:104
 msgid "Category"
 msgstr "Categoria"
 
-#: apps/articles/models.py:40 apps/articles/templates/articles/list.html:53
+#: apps/articles/models.py:42 apps/articles/templates/articles/list.html:53
 #: apps/transactions/models.py:17
 msgid "Type"
 msgstr "Tipologia"
@@ -122,7 +129,7 @@ msgstr "Tipologia"
 #: apps/associates/templates/associates/list.html:144
 #: apps/contests/templates/contests/confirm_delete.html:3
 #: apps/contests/templates/contests/list.html:103
-#: apps/core/templates/core/settings.html:40
+#: apps/core/templates/core/settings.html:60
 #: apps/subscriptions/templates/subscriptions/confirm_delete.html:3
 #: apps/subscriptions/templates/subscriptions/list.html:57
 #: apps/transactions/templates/transactions/confirm_delete.html:3
@@ -164,7 +171,7 @@ msgid "Yes, Delete"
 msgstr "Sì, Elimina"
 
 #: apps/articles/templates/articles/list.html:3
-#: apps/articles/templates/articles/list.html:7 templates/base.html:115
+#: apps/articles/templates/articles/list.html:7 templates/base.html:123
 #: templates/index.html:43
 msgid "Articles"
 msgstr "Articoli"
@@ -204,7 +211,7 @@ msgstr[1] "%(total_count)s articoli"
 #: apps/associates/templates/associates/list.html:118
 #: apps/contests/templates/contests/list.html:25
 #: apps/contests/templates/contests/list.html:50
-#: apps/core/templates/core/settings.html:15
+#: apps/core/templates/core/settings.html:35
 #: apps/subscriptions/templates/subscriptions/list.html:24
 #: apps/subscriptions/templates/subscriptions/list.html:37
 #: apps/transactions/templates/transactions/list.html:32
@@ -264,7 +271,7 @@ msgstr "Articolo eliminato con successo"
 msgid "Article"
 msgstr "Articolo"
 
-#: apps/articles/views.py:55 apps/associates/views.py:93
+#: apps/articles/views.py:55 apps/associates/views.py:94
 #: apps/subscriptions/views.py:48
 msgid "edited successfully."
 msgstr "modificato con successo."
@@ -399,7 +406,7 @@ msgstr ""
 
 #: apps/associates/templates/associates/list.html:3
 #: apps/associates/templates/associates/list.html:7 apps/reports/forms.py:14
-#: templates/base.html:101 templates/index.html:21
+#: templates/base.html:109 templates/index.html:21
 msgid "Associates"
 msgstr "Soci"
 
@@ -515,7 +522,7 @@ msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
 #: apps/associates/templates/associates/register.html:25
-#: apps/associates/views.py:75
+#: apps/associates/views.py:76
 msgid "Register"
 msgstr "Registrazione"
 
@@ -539,15 +546,15 @@ msgstr ""
 msgid "You will be redirected shortly. If not, click the link below:"
 msgstr "Verrai ridirezionato a breve. Altrimenti clicca il link:"
 
-#: apps/associates/utils.py:151
+#: apps/associates/utils.py:152
 msgid "New associate registration"
 msgstr "Nuova iscrizione socio"
 
-#: apps/associates/utils.py:193
+#: apps/associates/utils.py:251
 msgid "Health certificate expired"
 msgstr "Certificato medico scaduto"
 
-#: apps/associates/utils.py:195
+#: apps/associates/utils.py:253
 #, python-format
 msgid ""
 "\n"
@@ -576,12 +583,12 @@ msgstr ""
 "        </html>\n"
 "        "
 
-#: apps/associates/utils.py:210
+#: apps/associates/utils.py:268
 #, python-format
 msgid "Health certificate expiring in %(days)s days"
 msgstr "Certificato medico in scadenza tra %(days)s giorni"
 
-#: apps/associates/utils.py:215
+#: apps/associates/utils.py:273
 #, python-format
 msgid ""
 "\n"
@@ -607,12 +614,12 @@ msgstr ""
 "        </html>\n"
 "        "
 
-#: apps/associates/utils.py:264
+#: apps/associates/utils.py:322
 #, python-format
 msgid "Membership Card %(name)s %(number)s"
 msgstr "Tessera %(name)s %(number)s"
 
-#: apps/associates/utils.py:265
+#: apps/associates/utils.py:323
 #, python-format
 msgid ""
 "\n"
@@ -642,7 +649,7 @@ msgstr ""
 "    </html>    \n"
 "    "
 
-#: apps/associates/views.py:57 apps/associates/views.py:70
+#: apps/associates/views.py:57 apps/associates/views.py:71
 msgid "Associate created successfully."
 msgstr "Socio creato con successo"
 
@@ -650,11 +657,11 @@ msgstr "Socio creato con successo"
 msgid "New Associate"
 msgstr "Nuovo Socio"
 
-#: apps/associates/views.py:82
+#: apps/associates/views.py:83
 msgid "Associate deleted successfully."
 msgstr "Socio eliminato con successo"
 
-#: apps/associates/views.py:93
+#: apps/associates/views.py:94
 #: apps/contests/templates/contests/edit_times.html:18
 #: apps/contests/templates/contests/results.html:26
 #: apps/contests/templates/contests/start_list.html:24
@@ -672,11 +679,11 @@ msgstr "Socio eliminato con successo"
 msgid "Associate"
 msgstr "Socio"
 
-#: apps/associates/views.py:98
+#: apps/associates/views.py:99
 msgid "Edit Associate"
 msgstr "Modifica Socio"
 
-#: apps/associates/views.py:119
+#: apps/associates/views.py:120
 msgid "Card sent successfully to "
 msgstr "Tessera inviata con successo a "
 
@@ -748,7 +755,7 @@ msgid "Save race times"
 msgstr "Salva tempi di gara"
 
 #: apps/contests/templates/contests/list.html:3
-#: apps/contests/templates/contests/list.html:7 templates/base.html:129
+#: apps/contests/templates/contests/list.html:7 templates/base.html:137
 #: templates/index.html:65
 msgid "Contests"
 msgstr "Gare"
@@ -887,57 +894,90 @@ msgstr "Finalizza la gara prima di stampare la lista di partenza."
 msgid "Results are available once the contest has ended."
 msgstr "I risultati sono disponibili solo a gara conclusa."
 
+#: apps/core/forms.py:18
+msgid "Discount percentage (%)"
+msgstr "Percentuale di sconto (%)"
+
+#: apps/core/forms.py:21
+msgid "0 turns the counselor discount off."
+msgstr "0 disattiva lo sconto consiglieri."
+
+#: apps/core/forms.py:24
+msgid "Applies to categories"
+msgstr "Categorie a cui si applica"
+
+#: apps/core/forms.py:32
+msgid "Counselors get the discount only on lines in these categories."
+msgstr "I consiglieri ricevono lo sconto solo sulle righe di queste categorie."
+
 #: apps/core/templates/core/settings.html:3
-#: apps/core/templates/core/settings.html:6 templates/base.html:156
+#: apps/core/templates/core/settings.html:6 templates/base.html:164
 #: templates/index.html:87
 msgid "Settings"
 msgstr "Impostazioni"
 
-#: apps/core/templates/core/settings.html:13
-msgid "Key"
-msgstr "Chiave"
+#: apps/core/templates/core/settings.html:9
+msgid "Counselor discount"
+msgstr "Sconto consiglieri"
 
-#: apps/core/templates/core/settings.html:14
-msgid "Value"
-msgstr "Valore"
+#: apps/core/templates/core/settings.html:10
+msgid ""
+"Percentage off every counselor line in the selected categories. The discount "
+"is booked on the 'Sconto consigliere' article."
+msgstr ""
+"Percentuale di sconto su ogni riga dei consiglieri nelle categorie "
+"selezionate. Lo sconto viene registrato sull'articolo \"Sconto consigliere\"."
 
-#: apps/core/templates/core/settings.html:34
+#: apps/core/templates/core/settings.html:22
+#: apps/core/templates/core/settings.html:54
 #: apps/warehouse/templates/warehouse/plan.html:121
 msgid "Save"
 msgstr "Salva"
 
-#: apps/core/templates/core/settings.html:37
+#: apps/core/templates/core/settings.html:33
+msgid "Key"
+msgstr "Chiave"
+
+#: apps/core/templates/core/settings.html:34
+msgid "Value"
+msgstr "Valore"
+
+#: apps/core/templates/core/settings.html:57
 #: apps/warehouse/templates/warehouse/confirm_changes.html:11
 msgid "Are you sure?"
 msgstr "Sei sicuro?"
 
-#: apps/core/templates/core/settings.html:48
+#: apps/core/templates/core/settings.html:68
 msgid "No options set."
 msgstr "Nessun'opzione impostata"
 
-#: apps/core/templates/core/settings.html:57
+#: apps/core/templates/core/settings.html:77
 msgid "Add New Option"
 msgstr "Aggiungi nuova Opzione"
 
-#: apps/core/templates/core/settings.html:67
+#: apps/core/templates/core/settings.html:87
 msgid "Add"
 msgstr "Aggiungi"
 
-#: apps/core/views.py:16
+#: apps/core/views.py:39
 msgid "Option added successfully."
 msgstr "Opzione aggiunta con successo"
 
-#: apps/core/views.py:29
+#: apps/core/views.py:59
+msgid "Counselor discount updated."
+msgstr "Sconto consiglieri aggiornato."
+
+#: apps/core/views.py:69
 msgid "Option updated successfully."
 msgstr "Opzione aggiornata con successo"
 
-#: apps/core/views.py:36
+#: apps/core/views.py:76
 msgid "Option deleted successfully."
 msgstr "Opzione eliminata con successo"
 
 #: apps/reports/forms.py:15
 #: apps/transactions/templates/transactions/list.html:3
-#: apps/transactions/templates/transactions/list.html:7 templates/base.html:108
+#: apps/transactions/templates/transactions/list.html:7 templates/base.html:116
 #: templates/index.html:32
 msgid "Transactions"
 msgstr "Transazioni"
@@ -945,7 +985,7 @@ msgstr "Transazioni"
 #: apps/reports/forms.py:16
 #: apps/subscriptions/templates/subscriptions/list.html:4
 #: apps/subscriptions/templates/subscriptions/list.html:8
-#: templates/base.html:122 templates/index.html:54
+#: templates/base.html:130 templates/index.html:54
 msgid "Subscriptions"
 msgstr "Iscrizioni"
 
@@ -1173,7 +1213,6 @@ msgstr "Carta (POS)"
 #: apps/transactions/models.py:16
 #: apps/transactions/templates/transactions/detail.html:21
 #: apps/transactions/templates/transactions/list.html:31
-#: apps/transactions/templates/transactions/receipt.html:88
 msgid "Amount"
 msgstr "Importo"
 
@@ -1192,11 +1231,29 @@ msgstr "Dettagli transazione"
 msgid "Transaction Lines"
 msgstr "Linee transazioni"
 
-#: apps/transactions/templates/transactions/detail.html:53
+#: apps/transactions/templates/transactions/detail.html:41
+#: apps/transactions/templates/transactions/manage.html:75
+#: apps/transactions/templates/transactions/receipt.html:88
+msgid "Qty"
+msgstr "Quantità"
+
+#: apps/transactions/templates/transactions/detail.html:42
+#: apps/transactions/templates/transactions/manage.html:76
+#: apps/transactions/templates/transactions/receipt.html:89
+msgid "Unit Price"
+msgstr "Prezzo unitario"
+
+#: apps/transactions/templates/transactions/detail.html:43
+#: apps/transactions/templates/transactions/manage.html:77
+#: apps/transactions/templates/transactions/receipt.html:90
+msgid "Line Total"
+msgstr "Totale riga"
+
+#: apps/transactions/templates/transactions/detail.html:57
 msgid "No transaction lines found."
 msgstr "Nessuna riga di transazione trovata"
 
-#: apps/transactions/templates/transactions/detail.html:65
+#: apps/transactions/templates/transactions/detail.html:69
 msgid "Back to Transactions"
 msgstr "Alle Transazioni"
 
@@ -1240,18 +1297,6 @@ msgstr ""
 #: apps/transactions/templates/transactions/manage.html:43
 msgid "Add email"
 msgstr "Aggiungi email"
-
-#: apps/transactions/templates/transactions/manage.html:75
-msgid "Qty"
-msgstr "Quantità"
-
-#: apps/transactions/templates/transactions/manage.html:76
-msgid "Unit Price"
-msgstr "Prezzo unitario"
-
-#: apps/transactions/templates/transactions/manage.html:77
-msgid "Line Total"
-msgstr "Totale riga"
 
 #: apps/transactions/templates/transactions/manage.html:96
 #: apps/transactions/templates/transactions/manage.html:139
@@ -1319,12 +1364,12 @@ msgstr "Invia via Mail"
 msgid "Back to list"
 msgstr "Alla lista"
 
-#: apps/transactions/utils.py:26
+#: apps/transactions/utils.py:55
 #, python-format
 msgid "Receipt %(id)s/%(year)s"
 msgstr "Ricevuta %(id)s/%(year)s"
 
-#: apps/transactions/utils.py:27
+#: apps/transactions/utils.py:56
 #, python-format
 msgid ""
 "Dear %(first_name)s %(last_name)s,\n"
@@ -1401,7 +1446,7 @@ msgid "Undo"
 msgstr "Storna"
 
 #: apps/warehouse/templates/warehouse/plan.html:3
-#: apps/warehouse/templates/warehouse/plan.html:16 templates/base.html:136
+#: apps/warehouse/templates/warehouse/plan.html:16 templates/base.html:144
 msgid "Warehouse"
 msgstr "Magazzino"
 
@@ -1481,31 +1526,31 @@ msgid_plural "%(count)d skipass records deleted for %(date)s."
 msgstr[0] "%(count)d record skipass eliminato per il %(date)s."
 msgstr[1] "%(count)d record skipass eliminati per il %(date)s."
 
-#: templates/base.html:74 templates/base.html:186 templates/base_public.html:50
+#: templates/base.html:82 templates/base.html:194 templates/base_public.html:50
 msgid "Logo"
 msgstr "Logo"
 
-#: templates/base.html:77
+#: templates/base.html:85
 msgid "Admin"
 msgstr "Admin"
 
-#: templates/base.html:83
+#: templates/base.html:91
 msgid "Menu"
 msgstr "Menu"
 
-#: templates/base.html:89
+#: templates/base.html:97
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: templates/base.html:95
+#: templates/base.html:103
 msgid "Management"
 msgstr "Gestisci"
 
-#: templates/base.html:142
+#: templates/base.html:150
 msgid "Tools"
 msgstr "Strumenti"
 
-#: templates/base.html:148 templates/index.html:76
+#: templates/base.html:156 templates/index.html:76
 msgid "Reports"
 msgstr "Reports"
 

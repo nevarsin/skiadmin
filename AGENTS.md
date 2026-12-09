@@ -34,9 +34,9 @@ python manage.py test apps.associates.tests.test_views.AssociateViewsTests
 ```
 Django `TestCase` only (no pytest config); tests are in `tests.py` or a `tests/` package.
 
-## Business logic is in signals (counselor discount is still hardcoded)
+## Business logic is in signals
 Saving a `TransactionLine` triggers `apps/transactions/signals.py` and `apps/subscriptions/signals.py`:
-- Counselor discount is still hardcoded: `Sconto consigliere` (-50% for `counselor` members). The membership-fee article is NOT hardcoded: it's whichever `Article` has `is_current_membership_fee`, or `is_current_minor_membership_fee` for members aged <= `MINOR_MEMBERSHIP_MAX_AGE` (14), both set from the Articles panel. Expiration comes from the membership-expiry setting below.
+- Counselor discount is a setting: `counselor_discount_percentage` (0–100, default 50) and `counselor_discount_categories` (comma-separated `Article` category codes, default every category except `discount` and `membership`), edited from the card at `/core/settings/`. The discount line is booked on the article named `Sconto consigliere`; if it is missing, the signal logs a warning and books nothing. The membership-fee article is NOT hardcoded: it's whichever `Article` has `is_current_membership_fee`, or `is_current_minor_membership_fee` for members aged <= `MINOR_MEMBERSHIP_MAX_AGE` (14), both set from the Articles panel. Expiration comes from the membership-expiry setting below.
 - For an inactive associate with an email, saving a line **sends a real email** with a weasyprint PDF + Google Wallet pass, needing `auth.json` (service account) in CWD plus `WALLET_*` env. Tests touching TransactionLine must mock `apps.associates.utils.send_membership_card_via_email` and set `EMAIL_BACKEND` to something non-SMTP.
 
 ## Membership expiry
