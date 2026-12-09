@@ -11,13 +11,8 @@ COPY --chmod=755 <<EOT /entrypoint.sh
 set -e
 python manage.py migrate
 python manage.py createcachetable
-python manage.py collectstatic --noinput
-exec gunicorn app.wsgi:application \
-  --bind 0.0.0.0:8000 \
-  --workers "${GUNICORN_WORKERS:-3}" \
-  --timeout "${GUNICORN_TIMEOUT:-120}" \
-  --access-logfile - \
-  --error-logfile -
+python manage.py collectstatic --noinput 
+exec gunicorn app.wsgi:application --bind 0.0.0.0:8000 --workers "${GUNICORN_WORKERS:-3}" --timeout "${GUNICORN_TIMEOUT:-120}" --access-logfile - --error-logfile -
 EOT
 
 WORKDIR /app
